@@ -80,7 +80,10 @@ base64 -w 0 path/to/your-service-account-key.json
 
 ## Deployment
 
-The deployment process is automated using GitHub Actions. When you push to the `main` branch, it triggers the workflow defined in `.github/workflows/deploy.yml`.
+The pipeline in `.github/workflows/deploy.yml` has two jobs:
+
+- **validate** runs on every push and pull request: `terraform fmt -check`, `terraform validate` and a hadolint check of the Dockerfile.
+- **Build, Push and Deploy** creates billable GCP resources, so it only runs when you start it by hand: *Actions → CI/CD Pipeline → Run workflow* on `main`.
 
 The workflow does the following:
 1. Sets up the GCP environment
