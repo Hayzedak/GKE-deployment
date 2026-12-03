@@ -56,10 +56,10 @@ resource "google_compute_network" "vpc" {
 }
 
 resource "google_compute_subnetwork" "subnet" {
-  name          = var.subnet_name
-  ip_cidr_range = var.subnet_cidr
-  region        = var.region
-  network       = google_compute_network.vpc.self_link
+  name                     = var.subnet_name
+  ip_cidr_range            = var.subnet_cidr
+  region                   = var.region
+  network                  = google_compute_network.vpc.self_link
   private_ip_google_access = true
 }
 
@@ -103,7 +103,7 @@ resource "google_compute_firewall" "allow_internal" {
 resource "google_compute_firewall" "allow_kubectl_access_and_ingress" {
   name    = "allow-kubectl-and-ingress-access"
   network = google_compute_network.vpc.name
-  
+
   allow {
     protocol = "tcp"
     ports    = ["443", "80"]
@@ -148,12 +148,12 @@ resource "google_container_cluster" "primary" {
     services_ipv4_cidr_block = "/22"
   }
 
-#  master_authorized_networks_config {
-#    cidr_blocks {
-#      cidr_block   = var.allowed_ips
-#      display_name = "Allowed IP Range"
-#    }
-#  }
+  #  master_authorized_networks_config {
+  #    cidr_blocks {
+  #      cidr_block   = var.allowed_ips
+  #      display_name = "Allowed IP Range"
+  #    }
+  #  }
 
   network_policy {
     enabled = true
@@ -165,14 +165,14 @@ resource "google_container_cluster" "primary" {
     }
   }
 
-  deletion_protection = false 
+  deletion_protection = false
 }
 
 resource "google_container_node_pool" "primary_nodes" {
-  name       = var.node_pool_name
-  location   = var.region
-  cluster    = google_container_cluster.primary.name
-  
+  name     = var.node_pool_name
+  location = var.region
+  cluster  = google_container_cluster.primary.name
+
   initial_node_count = var.node_count
 
   autoscaling {
@@ -194,7 +194,7 @@ resource "google_container_node_pool" "primary_nodes" {
 
 # Create a delay
 resource "time_sleep" "wait_for_kubernetes" {
-  depends_on = [google_container_cluster.primary, google_container_node_pool.primary_nodes]
+  depends_on      = [google_container_cluster.primary, google_container_node_pool.primary_nodes]
   create_duration = "30s"
 }
 
@@ -355,7 +355,7 @@ resource "kubernetes_ingress_v1" "assignment" {
     rule {
       http {
         path {
-          path = "/"
+          path      = "/"
           path_type = "Prefix"
           backend {
             service {
